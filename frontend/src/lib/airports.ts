@@ -15,6 +15,12 @@ export function findAirport(airports: readonly Airport[], text: string): Airport
   return airports.find((airport) => airport.code === code);
 }
 
+// "Tokyo · Narita International", or just "Miami International" when the name
+// already says the city.
+export function airportLabel(airport: Airport): string {
+  return airport.name.includes(airport.city) ? airport.name : `${airport.city} · ${airport.name}`;
+}
+
 // Code matches come first, then city, then any word in the airport's name.
 export function matchAirports(airports: readonly Airport[], text: string): Airport[] {
   const needle = text.trim().toLowerCase();

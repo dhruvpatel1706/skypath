@@ -1,6 +1,12 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type Ref } from "react";
 import type { Airport } from "../api/types";
-import { findAirport, looksLikeCode, matchAirports, normalizeCode } from "../lib/airports";
+import {
+  airportLabel,
+  findAirport,
+  looksLikeCode,
+  matchAirports,
+  normalizeCode,
+} from "../lib/airports";
 import { FieldMessage, inputClass, menuClass } from "./field";
 
 interface Props {
@@ -138,7 +144,7 @@ export function AirportInput({ label, value, onChange, airports, error, inputRef
       <FieldMessage
         id={messageId}
         error={error}
-        hint={resolved ? `${resolved.city} · ${resolved.name}` : undefined}
+        hint={resolved ? airportLabel(resolved) : undefined}
       />
     </div>
   );

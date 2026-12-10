@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { AIRPORTS } from "../test/fixtures";
-import { findAirport, looksLikeCode, matchAirports, normalizeCode } from "./airports";
+import { AIRPORTS, JFK, LAX, LHR, NRT } from "../test/fixtures";
+import { airportLabel, findAirport, looksLikeCode, matchAirports, normalizeCode } from "./airports";
 
 const codes = (text: string) => matchAirports(AIRPORTS, text).map((airport) => airport.code);
 
@@ -49,5 +49,17 @@ describe("code helpers", () => {
   it("looks an airport up by code", () => {
     expect(findAirport(AIRPORTS, " lax")?.city).toBe("Los Angeles");
     expect(findAirport(AIRPORTS, "XXX")).toBeUndefined();
+  });
+});
+
+describe("airportLabel", () => {
+  it("puts the city in front of the airport's name", () => {
+    expect(airportLabel(NRT)).toBe("Tokyo · Narita International");
+    expect(airportLabel(JFK)).toBe("New York · John F. Kennedy International");
+  });
+
+  it("leaves the city off when the name already says it", () => {
+    expect(airportLabel(LAX)).toBe("Los Angeles International");
+    expect(airportLabel(LHR)).toBe("London Heathrow");
   });
 });
