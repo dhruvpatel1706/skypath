@@ -37,12 +37,12 @@ All searched on 2024-03-15.
 
 | Search | Result |
 | --- | --- |
-| JFK to LAX | 27 itineraries: 3 nonstop, 14 with one stop, 10 with two. |
-| SFO to NRT | 6 itineraries. One of them, SP998 then SP500, connects in Los Angeles with exactly 90 minutes, which is the international minimum. |
-| BOS to SEA | 13 itineraries and no nonstop. The shortest is 10h 30m through Denver. |
-| JFK to JFK | The form stops it. Sent straight to the API, it comes back as a 422 with the code `same_origin_and_destination`. |
-| XXX to LAX | The form says XXX isn't in the schedule, under the origin field. Sent straight to the API, it is a 422 with the code `unknown_airport`. |
-| SYD to LAX | 2 nonstops. SP540 leaves Sydney at 9:00 AM and lands in Los Angeles at 6:00 AM the same day, 15 hours later. The result card says why. |
+| JFK&nbsp;to&nbsp;LAX | 27 itineraries: 3 nonstop, 14 with one stop, 10 with two. |
+| SFO&nbsp;to&nbsp;NRT | 6 itineraries. One of them, SP998 then SP500, connects in Los Angeles with exactly 90 minutes, which is the international minimum. |
+| BOS&nbsp;to&nbsp;SEA | 13 itineraries and no nonstop. The shortest is 10h 30m through Denver. |
+| JFK&nbsp;to&nbsp;JFK | The form stops it. Sent straight to the API, it comes back as a 422 with the code `same_origin_and_destination`. |
+| XXX&nbsp;to&nbsp;LAX | The form says XXX isn't in the schedule, under the origin field. Sent straight to the API, it is a 422 with the code `unknown_airport`. |
+| SYD&nbsp;to&nbsp;LAX | 2 nonstops. SP540 leaves Sydney at 9:00 AM and lands in Los Angeles at 6:00 AM the same day, 15 hours later. The result card says why. |
 
 The other half of the SFO to NRT case shows up on DEN to NRT. SP210 lands in Los Angeles 45 minutes before SP500 leaves for Tokyo. That would be enough for a domestic connection, but SP500 is an international flight, so the pair is rejected.
 
@@ -190,7 +190,7 @@ docker-compose up -d
 cd frontend && npm install && npx playwright install && npm run test:e2e
 ```
 
-CI runs all of it on every push: lint, type checks and unit tests for both halves, then `docker compose up`, the smoke test and the browser tests against the containers.
+CI runs all of it on every push: lint, type checks and unit tests for both halves, then `docker compose up`, the smoke test and the browser tests against the containers. The container job runs on x86 and on arm64, which is what Docker uses on an Apple Silicon Mac.
 
 ## Running without Docker
 
