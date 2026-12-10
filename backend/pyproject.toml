@@ -1,0 +1,38 @@
+[project]
+name = "skypath-backend"
+version = "0.1.0"
+description = "Flight connection search API for the SkyPath schedule."
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.166.0",
+    "tzdata>=2026.6",
+    "uvicorn>=0.56.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "PT", "RUF"]
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+files = ["app", "tests"]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
