@@ -102,6 +102,14 @@ def frontend(base):
     return "serves the app"
 
 
+def trailing_slash(base):
+    # The API answers /api/search/ with a redirect. Following it only works when
+    # the proxy passed the original host and port along.
+    status, _ = get(base, "/api/search/", origin="JFK", destination="LAX", date=DATE)
+    assert status == 200, f"expected 200 after the redirect, got {status}"
+    return "a redirect from the API comes back through the same port"
+
+
 CHECKS = [
     ("JFK to LAX", jfk_to_lax),
     ("SFO to NRT", sfo_to_nrt),
@@ -110,6 +118,7 @@ CHECKS = [
     ("XXX to LAX", unknown_airport),
     ("SYD to LAX", syd_to_lax),
     ("Frontend", frontend),
+    ("Proxy", trailing_slash),
 ]
 
 
