@@ -1,7 +1,6 @@
 import type { DataIssue, DatasetSummary } from "../api/types";
 import { plural } from "../lib/format";
 
-/** What the server loaded from the schedule file, including the records it had to fix or drop. */
 export function ScheduleNotes({ dataset }: { dataset: DatasetSummary }) {
   const loaded = `${plural(dataset.flights, "flight")} between ${plural(dataset.airports, "airport")}`;
   if (dataset.issues.length === 0) return <p>Schedule data: {loaded}.</p>;

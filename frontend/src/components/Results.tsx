@@ -4,7 +4,7 @@ import type { SearchState } from "../hooks/useItinerarySearch";
 import { formatDateRange, formatDay, formatLongDate } from "../lib/datetime";
 import { plural } from "../lib/format";
 import { arrange, countByStops, type SortKey, type StopsFilter } from "../lib/results";
-import { AlertIcon } from "./icons";
+import { AlertIcon, ChevronRightIcon } from "./icons";
 import { ItineraryCard } from "./ItineraryCard";
 import { ResultsToolbar } from "./ResultsToolbar";
 
@@ -20,7 +20,7 @@ interface Props {
 }
 
 const EXAMPLES = [
-  { origin: "JFK", destination: "LAX", note: "Direct and connecting" },
+  { origin: "JFK", destination: "LAX", note: "Nonstop and connecting" },
   { origin: "SFO", destination: "NRT", note: "International connection" },
   { origin: "BOS", destination: "SEA", note: "Connections only" },
   { origin: "SYD", destination: "LAX", note: "Across the date line" },
@@ -55,7 +55,7 @@ export function Results({
             <p>Fix it above and search again.</p>
           </Panel>
         ) : (
-          <Panel title="We couldn't complete that search" tone="danger">
+          <Panel title="We couldn't complete that search" alert>
             <p className="max-w-prose">{search.error.message}</p>
             <PanelButton onClick={onRetry}>Try again</PanelButton>
           </Panel>
@@ -71,15 +71,13 @@ export function Results({
       )}
       {search.status === "success" && search.response.itineraries.length > 0 && (
         <>
-          <div className="mb-4">
-            <h2 className="text-xl font-semibold">
-              {plural(search.response.itineraries.length, "itinerary", "itineraries")} from{" "}
-              {place(search.response.origin)} to {place(search.response.destination)}
-            </h2>
-            <p className="mt-1 text-sm text-muted">
-              Departing {formatLongDate(search.response.date)}. Times are local to each airport.
-            </p>
-          </div>
+          <h2 className="text-2xl font-semibold tracking-tight">
+            {plural(search.response.itineraries.length, "itinerary", "itineraries")} from{" "}
+            {place(search.response.origin)} to {place(search.response.destination)}
+          </h2>
+          <p className="mt-1 mb-5 text-muted">
+            Departing {formatLongDate(search.response.date)}. Times are local to each airport.
+          </p>
           <ResultsToolbar
             total={search.response.itineraries.length}
             counts={countByStops(search.response.itineraries)}
@@ -88,7 +86,7 @@ export function Results({
             onStopsChange={onStopsChange}
             onSortChange={onSortChange}
           />
-          <ol className="mt-4 flex flex-col gap-3">
+          <ol className="mt-4 flex flex-col gap-3 motion-safe:animate-rise">
             {arrange(search.response.itineraries, sort, stops).map((itinerary) => (
               <ItineraryCard key={itinerary.id} itinerary={itinerary} />
             ))}
@@ -121,40 +119,36 @@ function Welcome({
   dateRange: DateRange | null;
   onSearch: (query: SearchQuery) => void;
 }) {
+  if (!dateRange) return null;
   return (
-    <Panel title="Search the schedule">
-      <p className="max-w-prose">
-        Pick two airports and a date to see nonstop flights and connections with up to two stops,
-        shortest trip first.
-      </p>
-      {dateRange && (
-        <>
-          <p className="mt-5 text-sm font-medium text-ink">Or start with one of these routes</p>
-          <ul className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {EXAMPLES.map((example) => (
-              <li key={`${example.origin}-${example.destination}`}>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onSearch({
-                      origin: example.origin,
-                      destination: example.destination,
-                      date: dateRange.first,
-                    })
-                  }
-                  className="flex w-full flex-col items-start rounded-lg border border-line bg-surface px-3 py-2 text-left hover:border-line-strong hover:bg-sunken"
-                >
-                  <span className="font-mono font-semibold text-ink">
-                    {example.origin} to {example.destination}
-                  </span>
-                  <span className="text-sm">{example.note}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </Panel>
+    <>
+      <h2 className="text-sm font-medium text-muted">Try a route</h2>
+      <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {EXAMPLES.map((example) => (
+          <li key={`${example.origin}-${example.destination}`}>
+            <button
+              type="button"
+              onClick={() =>
+                onSearch({
+                  origin: example.origin,
+                  destination: example.destination,
+                  date: dateRange.first,
+                })
+              }
+              className="group flex w-full items-center justify-between gap-2 rounded-2xl bg-surface px-4 py-3 text-left transition-shadow duration-150 hover:shadow-md"
+            >
+              <span className="flex flex-col">
+                <span className="font-semibold">
+                  {example.origin} to {example.destination}
+                </span>
+                <span className="text-sm text-muted">{example.note}</span>
+              </span>
+              <ChevronRightIcon className="shrink-0 text-muted transition-transform duration-150 group-hover:translate-x-0.5" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -198,13 +192,13 @@ function LoadingList() {
   return (
     <ol aria-hidden="true" className="flex flex-col gap-3 motion-safe:animate-pulse">
       {[0, 1, 2].map((row) => (
-        <li key={row} className="rounded-xl border border-line bg-surface p-5">
+        <li key={row} className="rounded-2xl bg-surface p-6">
           <div className="flex items-center justify-between gap-8">
-            <div className="h-12 grow rounded-md bg-sunken" />
-            <div className="h-8 w-20 rounded-md bg-sunken" />
+            <div className="h-12 grow rounded-lg bg-fill" />
+            <div className="h-8 w-20 rounded-lg bg-fill" />
           </div>
-          <div className="mt-5 h-4 w-2/3 rounded bg-sunken" />
-          <div className="mt-2 h-4 w-1/2 rounded bg-sunken" />
+          <div className="mt-5 h-4 w-2/3 rounded bg-fill" />
+          <div className="mt-2 h-4 w-1/2 rounded bg-fill" />
         </li>
       ))}
     </ol>
@@ -213,23 +207,17 @@ function LoadingList() {
 
 function Panel({
   title,
-  tone = "neutral",
+  alert = false,
   children,
 }: {
   title: string;
-  tone?: "neutral" | "danger";
+  alert?: boolean;
   children: ReactNode;
 }) {
-  const danger = tone === "danger";
   return (
-    <div
-      role={danger ? "alert" : undefined}
-      className={`rounded-xl border p-5 text-muted sm:p-6 ${
-        danger ? "border-danger bg-danger-soft" : "border-line bg-surface"
-      }`}
-    >
-      <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
-        {danger && <AlertIcon className="shrink-0 text-danger" />}
+    <div role={alert ? "alert" : undefined} className="rounded-2xl bg-surface p-6 text-muted">
+      <h2 className="flex items-center gap-2 text-xl font-semibold tracking-tight text-ink">
+        {alert && <AlertIcon className="shrink-0 text-danger" />}
         {title}
       </h2>
       <div className="mt-2">{children}</div>
@@ -242,7 +230,7 @@ function PanelButton({ onClick, children }: { onClick: () => void; children: Rea
     <button
       type="button"
       onClick={onClick}
-      className="mt-4 h-10 rounded-lg border border-ink bg-surface px-4 font-medium text-ink hover:bg-sunken"
+      className="mt-4 h-9 rounded-full bg-fill px-4 text-sm font-medium text-link transition-colors duration-150 hover:bg-fill-strong"
     >
       {children}
     </button>

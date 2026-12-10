@@ -11,11 +11,9 @@ export type SearchState =
 type Outcome =
   { query: SearchQuery; response: SearchResponse } | { query: SearchQuery; error: ApiError };
 
-/**
- * Runs a search for each query object it is given. A query is identified by
- * object identity, so passing a fresh copy of the same values searches again.
- * An answer that arrives after the query has changed is dropped.
- */
+// One request per query object. Passing a fresh copy of the same values runs the
+// search again (that's how retry works), and a response that comes back after the
+// query has changed is ignored.
 export function useItinerarySearch(query: SearchQuery | null): SearchState {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
 

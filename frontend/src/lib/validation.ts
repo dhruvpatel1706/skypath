@@ -9,11 +9,8 @@ export type Validation =
 
 const FIELD_ORDER: readonly SearchField[] = ["origin", "destination", "date"];
 
-/**
- * Checks the form before anything is sent. `airports` is null while the list is
- * still loading or failed to load; in that case the server decides whether a
- * well-formed code exists.
- */
+// `airports` is null when the list hasn't loaded. A well-formed code is then
+// let through and the server decides whether it exists.
 export function validateSearch(
   values: SearchQuery,
   airports: readonly Airport[] | null,

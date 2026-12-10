@@ -13,7 +13,7 @@ function renderCard(itinerary: typeof DIRECT) {
 }
 
 describe("ItineraryCard", () => {
-  it("summarises a nonstop flight", () => {
+  it("summarizes a nonstop flight", () => {
     const card = renderCard(DIRECT);
 
     expect(

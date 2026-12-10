@@ -15,10 +15,8 @@ export function countByStops(itineraries: readonly Itinerary[]): Record<0 | 1 | 
   return counts;
 }
 
-/**
- * The API already returns itineraries shortest first, so "duration" keeps that
- * order as is. The other sorts are stable, which leaves ties in shortest-first order.
- */
+// The API already returns itineraries shortest first, so "duration" leaves the
+// order alone. Array.sort is stable, so ties in the other sorts stay shortest first.
 export function arrange(
   itineraries: readonly Itinerary[],
   sort: SortKey,

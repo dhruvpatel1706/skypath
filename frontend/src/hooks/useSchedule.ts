@@ -9,7 +9,6 @@ export type Schedule =
 
 const LOADING: Schedule = { status: "loading" };
 
-/** Airports and dataset summary, loaded once. `reload` tries again after a failure. */
 export function useSchedule(): { schedule: Schedule; reload: () => void } {
   const [attempt, setAttempt] = useState(0);
   const [loaded, setLoaded] = useState<{ attempt: number; schedule: Schedule } | null>(null);

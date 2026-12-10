@@ -15,7 +15,7 @@ export function findAirport(airports: readonly Airport[], text: string): Airport
   return airports.find((airport) => airport.code === code);
 }
 
-/** Airports matching what was typed: by code first, then city, then any word of the name. */
+// Code matches come first, then city, then any word in the airport's name.
 export function matchAirports(airports: readonly Airport[], text: string): Airport[] {
   const needle = text.trim().toLowerCase();
   if (!needle) return [...airports];

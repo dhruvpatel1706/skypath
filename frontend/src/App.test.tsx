@@ -33,7 +33,7 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-/** Stands in for the API. Returns the list of search query strings it received. */
+// Fakes the three endpoints. Returns the query strings of the searches it was asked for.
 function mockApi(search: SearchHandler, options: { schedule?: boolean } = {}): string[] {
   const searches: string[] = [];
   vi.stubGlobal(
@@ -57,7 +57,7 @@ const found = (response: SearchResponse) => () => json(response);
 const origin = () => screen.getByRole("combobox", { name: "From" });
 const destination = () => screen.getByRole("combobox", { name: "To" });
 const date = () => screen.getByLabelText("Departure date");
-const submit = () => screen.getByRole("button", { name: /search/i });
+const submit = () => screen.getByRole("button", { name: /^Search(ing…)?$/ });
 
 async function renderApp() {
   const user = userEvent.setup();
@@ -101,7 +101,7 @@ describe("searching", () => {
     await user.type(destination(), "LAX");
     await user.click(submit());
 
-    expect(screen.getByRole("button", { name: "Searching" })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("button", { name: "Searching…" })).toHaveAttribute("aria-busy", "true");
     expect(screen.getByRole("status")).toHaveTextContent("Searching for itineraries.");
     expect(screen.getByRole("region", { name: "Search results" })).toHaveAttribute(
       "aria-busy",
@@ -110,7 +110,7 @@ describe("searching", () => {
 
     answer.resolve(json(searchResponse([DIRECT])));
     expect(await screen.findByRole("article")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Search flights" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Search" })).toBeInTheDocument();
   });
 
   it("runs the search held in the address bar", async () => {
@@ -443,11 +443,23 @@ describe("sorting and filtering", () => {
     await screen.findAllByRole("article");
     expect(ids()).toEqual(["SP101", "SP110", "SP210"]);
 
-    await user.selectOptions(screen.getByLabelText("Sort by"), "Lowest price");
-    expect(ids()).toEqual(["SP210", "SP101", "SP110"]);
+    const sort = screen.getByRole("combobox", { name: "Sort by" });
+    expect(sort).toHaveTextContent("Shortest trip");
 
-    await user.selectOptions(screen.getByLabelText("Sort by"), "Earliest departure");
+    await user.click(sort);
+    await user.click(screen.getByRole("option", { name: "Lowest price" }));
+    expect(ids()).toEqual(["SP210", "SP101", "SP110"]);
+    expect(sort).toHaveTextContent("Lowest price");
+    expect(sort).toHaveAttribute("aria-expanded", "false");
+
+    sort.focus();
+    await user.keyboard("{ArrowDown}{ArrowDown}{Enter}");
     expect(ids()).toEqual(["SP110", "SP101", "SP210"]);
+    expect(sort).toHaveTextContent("Earliest departure");
+
+    await user.keyboard("{Enter}{Home}{Escape}");
+    expect(sort).toHaveTextContent("Earliest departure");
+    expect(sort).toHaveAttribute("aria-expanded", "false");
   });
 });
 
@@ -459,7 +471,7 @@ describe("airport suggestions", () => {
     await user.type(origin(), "new");
     const options = screen.getAllByRole("option");
     expect(options).toHaveLength(1);
-    expect(options[0]).toHaveTextContent("JFKNew YorkJohn F. Kennedy International, US");
+    expect(options[0]).toHaveTextContent("JFKNew YorkJohn F. Kennedy InternationalUS");
     expect(origin()).toHaveAttribute("aria-expanded", "true");
 
     await user.keyboard("{ArrowDown}");

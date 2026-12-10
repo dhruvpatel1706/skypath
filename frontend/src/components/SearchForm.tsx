@@ -3,8 +3,8 @@ import type { Airport, DateRange, SearchField, SearchQuery } from "../api/types"
 import { formatDateRange } from "../lib/datetime";
 import type { FieldErrors } from "../lib/validation";
 import { AirportInput } from "./AirportInput";
-import { FieldMessage } from "./FieldMessage";
-import { SearchIcon, SwapIcon } from "./icons";
+import { FieldMessage, inputClass } from "./field";
+import { SwapIcon } from "./icons";
 
 interface Props {
   values: SearchQuery;
@@ -14,7 +14,7 @@ interface Props {
   searching: boolean;
   onChange: (field: SearchField, value: string) => void;
   onSwap: () => void;
-  /** Validates and starts the search. Returns the first invalid field, if any. */
+  // Returns the first invalid field so the form can move focus to it.
   onSubmit: () => SearchField | null;
 }
 
@@ -47,7 +47,7 @@ export function SearchForm({
       noValidate
       onSubmit={handleSubmit}
       aria-label="Flight search"
-      className="relative grid gap-x-3 gap-y-4 rounded-2xl border border-line bg-surface p-4 shadow-sm sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_14rem_auto]"
+      className="relative grid gap-x-3 gap-y-4 rounded-2xl bg-surface p-4 shadow-sm sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:p-5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_14rem_auto]"
     >
       <AirportInput
         label="From"
@@ -62,7 +62,7 @@ export function SearchForm({
         onClick={onSwap}
         aria-label="Swap origin and destination"
         title="Swap origin and destination"
-        className="absolute top-2.5 right-4 flex size-8 items-center justify-center rounded-full border border-line-strong bg-surface text-muted hover:bg-sunken hover:text-ink sm:static sm:mt-8 sm:size-10 sm:text-lg"
+        className="absolute top-2.5 right-4 flex size-8 items-center justify-center rounded-full text-muted transition-colors duration-150 hover:bg-fill hover:text-ink active:bg-fill-strong sm:static sm:mt-7.5 sm:size-10 sm:border sm:border-line sm:text-lg"
       >
         <SwapIcon className="rotate-90 sm:rotate-0" />
       </button>
@@ -87,9 +87,7 @@ export function SearchForm({
           aria-describedby={dateMessageId}
           value={values.date}
           onChange={(event) => onChange("date", event.target.value)}
-          className={`h-12 w-full rounded-lg border bg-surface px-3 text-base font-medium ${
-            errors.date ? "border-danger" : "border-line-strong"
-          }`}
+          className={inputClass(Boolean(errors.date))}
         />
         <FieldMessage
           id={dateMessageId}
@@ -102,10 +100,9 @@ export function SearchForm({
       <button
         type="submit"
         aria-busy={searching}
-        className="flex h-12 items-center justify-center gap-2 rounded-lg bg-signal px-6 font-semibold text-on-signal hover:bg-signal-hover sm:col-start-3 sm:mt-7 lg:col-start-auto"
+        className="h-11 rounded-full bg-accent px-7 font-medium text-white transition-colors duration-150 hover:bg-accent-hover active:bg-accent-pressed sm:col-start-3 sm:mt-7 lg:col-start-auto"
       >
-        <SearchIcon className="text-lg" />
-        {searching ? "Searching" : "Search flights"}
+        {searching ? "Searching…" : "Search"}
       </button>
     </form>
   );

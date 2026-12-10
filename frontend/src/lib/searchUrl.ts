@@ -1,7 +1,6 @@
 import type { SearchQuery } from "../api/types";
 import { normalizeCode } from "./airports";
 
-/** Reads whatever search fields the address bar carries. Missing ones come back empty. */
 export function readSearchParams(search: string): SearchQuery {
   const params = new URLSearchParams(search);
   return {

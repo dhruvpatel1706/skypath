@@ -1,8 +1,7 @@
-/*
- * The API sends times as ISO strings carrying the airport's own UTC offset, for
- * example 2024-03-15T21:00:00+11:00. Everything here reads the wall-clock part
- * of that string as written, so a time never shifts into the browser's zone.
- */
+// The API sends local times with the airport's UTC offset attached, e.g.
+// 2024-03-15T21:00:00+11:00. These helpers read the clock time straight from
+// the string. Going through `new Date(iso)` would shift it into the browser's
+// time zone, which is wrong for every airport except the one you're sitting in.
 
 const LOCALE = "en-US";
 const ISO_DATE_TIME =
@@ -41,10 +40,10 @@ const dateFormat = new Intl.DateTimeFormat(LOCALE, {
   timeZone: "UTC",
 });
 
+// `clock` and `day` are the local reading stored as if it were UTC, which makes
+// them easy to compare and to format with timeZone: "UTC".
 interface WallClock {
-  /** Milliseconds since the epoch if the wall-clock reading were UTC. */
   clock: number;
-  /** Same, for midnight at the start of that calendar day. */
   day: number;
   offset: string;
 }
@@ -66,32 +65,30 @@ function parse(iso: string): WallClock {
   };
 }
 
-/** "9:45 AM" */
 export function formatTime(iso: string): string {
   return timeFormat.format(parse(iso).clock);
 }
 
-/** "Fri, Mar 15" for either a date-time or a plain date. */
+// "Fri, Mar 15". Takes a date-time or a plain YYYY-MM-DD date.
 export function formatDay(iso: string): string {
   return dayFormat.format(dayOf(iso));
 }
 
-/** "Fri, Mar 15, 2024" */
 export function formatLongDate(isoDate: string): string {
   return longDateFormat.format(dayOf(isoDate));
 }
 
-/** Calendar days between two local readings: 1 when `later` falls on the next date. */
+// How many calendar dates apart two local readings are. Negative when the date
+// line puts the later one on the day before.
 export function dayOffset(earlier: string, later: string): number {
   return Math.round((parse(later).day - parse(earlier).day) / MS_PER_DAY);
 }
 
-/** True when the local clock at arrival reads the same as or earlier than at departure. */
 export function arrivesEarlierOnTheClock(departure: string, arrival: string): boolean {
   return parse(arrival).clock <= parse(departure).clock;
 }
 
-/** "UTC-7", "UTC+5:30", "UTC" */
+// "UTC-7", "UTC+5:30", or plain "UTC"
 export function formatUtcOffset(iso: string): string {
   const { offset } = parse(iso);
   if (offset === "Z" || offset === "+00:00" || offset === "-00:00") return "UTC";
@@ -117,7 +114,7 @@ function dayOf(iso: string): number {
   return Date.UTC(year, month - 1, day);
 }
 
-/** "Mar 15 to Mar 16, 2024", or "Mar 15, 2024" when both ends are the same day. */
+// "Mar 15 to Mar 16, 2024", or just "Mar 15, 2024" for a single day
 export function formatDateRange(first: string, last: string): string {
   const end = dateFormat.format(dayOf(last));
   if (first === last) return end;

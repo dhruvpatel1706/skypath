@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type Ref } from "react";
 import type { Airport } from "../api/types";
 import { findAirport, looksLikeCode, matchAirports, normalizeCode } from "../lib/airports";
-import { FieldMessage } from "./FieldMessage";
+import { FieldMessage, inputClass, menuClass } from "./field";
 
 interface Props {
   label: string;
@@ -12,11 +12,8 @@ interface Props {
   inputRef?: Ref<HTMLInputElement>;
 }
 
-/**
- * A text field with airport suggestions, following the ARIA combobox pattern.
- * Free text stays allowed, so a code that is not in the list can still be
- * typed and searched.
- */
+// ARIA combobox. Free text is allowed on purpose, so a code that isn't in the
+// list can still be typed and sent to the API.
 export function AirportInput({ label, value, onChange, airports, error, inputRef }: Props) {
   const id = useId();
   const listId = `${id}-list`;
@@ -104,9 +101,7 @@ export function AirportInput({ label, value, onChange, airports, error, inputRef
         onFocus={(event) => event.target.select()}
         onBlur={handleBlur}
         onKeyDown={handleKeyDown}
-        className={`h-12 w-full rounded-lg border bg-surface px-3 text-base font-medium placeholder:font-normal placeholder:text-muted ${
-          error ? "border-danger" : "border-line-strong"
-        }`}
+        className={inputClass(Boolean(error))}
       />
       <ul
         ref={listRef}
@@ -115,7 +110,7 @@ export function AirportInput({ label, value, onChange, airports, error, inputRef
         aria-label={`${label} airports`}
         hidden={!expanded}
         onMouseDown={(event) => event.preventDefault()}
-        className="absolute top-20 z-20 max-h-72 w-full min-w-72 overflow-auto rounded-lg border border-line bg-surface py-1 shadow-lg"
+        className={`${menuClass} top-19 max-h-80 w-full min-w-72 overflow-auto`}
       >
         {options.map((airport, index) => (
           <li
@@ -125,15 +120,18 @@ export function AirportInput({ label, value, onChange, airports, error, inputRef
             aria-selected={index === activeIndex}
             onClick={() => choose(airport)}
             onMouseMove={() => setActiveIndex(index)}
-            className={`flex cursor-pointer items-baseline gap-3 px-3 py-2 ${
-              index === activeIndex ? "bg-sunken" : ""
+            className={`flex cursor-default items-center gap-3 rounded-lg px-2 py-1.5 ${
+              index === activeIndex ? "bg-fill" : ""
             }`}
           >
-            <span className="w-10 shrink-0 font-mono font-semibold">{airport.code}</span>
-            <span className="shrink-0">{airport.city}</span>
-            <span className="truncate text-sm text-muted">
-              {airport.name}, {airport.country}
+            <span className="flex h-8 w-12 shrink-0 items-center justify-center rounded-md bg-fill-strong text-xs font-semibold tracking-wide">
+              {airport.code}
             </span>
+            <span className="min-w-0 grow">
+              <span className="block truncate font-medium">{airport.city}</span>
+              <span className="block truncate text-sm text-muted">{airport.name}</span>
+            </span>
+            <span className="text-xs text-muted">{airport.country}</span>
           </li>
         ))}
       </ul>

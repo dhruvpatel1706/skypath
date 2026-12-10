@@ -8,7 +8,7 @@ import {
   formatUtcOffset,
 } from "../lib/datetime";
 import { formatDuration, formatPrice, formatStops } from "../lib/format";
-import { ArrowRightIcon, ClockIcon } from "./icons";
+import { ArrowRightIcon } from "./icons";
 
 export function ItineraryCard({ itinerary }: { itinerary: Itinerary }) {
   const headingId = useId();
@@ -28,11 +28,8 @@ export function ItineraryCard({ itinerary }: { itinerary: Itinerary }) {
 
   return (
     <li>
-      <article
-        aria-labelledby={headingId}
-        className="overflow-hidden rounded-xl border border-line bg-surface shadow-xs"
-      >
-        <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 p-4 sm:p-5">
+      <article aria-labelledby={headingId} className="overflow-hidden rounded-2xl bg-surface">
+        <header className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 p-4 sm:px-6 sm:py-5">
           <h3 id={headingId} className="sr-only">
             {summary}
           </h3>
@@ -41,30 +38,22 @@ export function ItineraryCard({ itinerary }: { itinerary: Itinerary }) {
             <div className="flex min-w-16 grow flex-col items-center gap-1 text-sm text-muted">
               <span>{duration}</span>
               <span className="flex w-full items-center gap-1">
-                <span className="h-px grow bg-line-strong" />
+                <span className="h-px grow bg-line" />
                 <ArrowRightIcon />
               </span>
-              <span>
-                {stops}
-                {via && (
-                  <>
-                    {" · "}
-                    <span className="font-mono">{via}</span>
-                  </>
-                )}
-              </span>
+              <span>{via ? `${stops} · ${via}` : stops}</span>
             </div>
             <Endpoint time={end} airport={last.destination} start={start} />
           </div>
           <p className="ml-auto flex flex-col items-end">
-            <span className="font-mono text-2xl font-semibold">
+            <span className="text-2xl font-semibold tracking-tight tabular-nums">
               {formatPrice(itinerary.totalPrice)}
             </span>
             <span className="text-sm text-muted">total</span>
           </p>
         </header>
 
-        <ol className="border-t border-line text-sm">
+        <ol className="border-t border-line text-[15px]">
           {itinerary.segments.map((segment, index) => {
             const layover = itinerary.layovers[index];
             return (
@@ -77,7 +66,7 @@ export function ItineraryCard({ itinerary }: { itinerary: Itinerary }) {
         </ol>
 
         {arrivesEarlierOnTheClock(start, end) && (
-          <p className="border-t border-line px-4 py-3 text-sm text-muted sm:px-5">
+          <p className="border-t border-line px-4 py-3 text-sm text-muted sm:px-6">
             Lands earlier on the local clock than it takes off, because of the time difference
             between the two airports. The trip still takes {duration}.
           </p>
@@ -90,12 +79,12 @@ export function ItineraryCard({ itinerary }: { itinerary: Itinerary }) {
 function Endpoint({ time, airport, start }: { time: string; airport: Airport; start: string }) {
   return (
     <div className="flex flex-col">
-      <span className="font-mono text-xl font-semibold whitespace-nowrap sm:text-2xl">
+      <span className="text-2xl font-semibold tracking-tight whitespace-nowrap tabular-nums">
         {formatTime(time)}
         <DayShift start={start} time={time} />
       </span>
       <span className="text-sm text-muted">
-        <span className="font-mono font-medium text-ink">{airport.code}</span> {airport.city}
+        <span className="font-medium text-ink">{airport.code}</span> {airport.city}
       </span>
     </div>
   );
@@ -104,8 +93,8 @@ function Endpoint({ time, airport, start }: { time: string; airport: Airport; st
 function SegmentRow({ segment, start }: { segment: Segment; start: string }) {
   const carrier = [segment.airline, segment.aircraft].filter(Boolean).join(" · ");
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:px-5">
-      <p className="col-span-2 font-mono font-medium sm:col-span-1">{segment.flightNumber}</p>
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:px-6">
+      <p className="col-span-2 font-medium sm:col-span-1">{segment.flightNumber}</p>
       <div className="flex flex-col gap-1">
         <Stop label="Departs" time={segment.departureTime} airport={segment.origin} start={start} />
         <Stop
@@ -114,9 +103,9 @@ function SegmentRow({ segment, start }: { segment: Segment; start: string }) {
           airport={segment.destination}
           start={start}
         />
-        {carrier && <p className="text-muted">{carrier}</p>}
+        {carrier && <p className="text-sm text-muted">{carrier}</p>}
       </div>
-      <p className="text-muted">
+      <p className="text-muted tabular-nums">
         <span className="sr-only">Flight time </span>
         {formatDuration(segment.durationMinutes)}
       </p>
@@ -138,13 +127,13 @@ function Stop({
   return (
     <p className="flex flex-wrap items-baseline gap-x-2">
       <span className="sr-only">{label}</span>
-      <span className="w-24 shrink-0 font-mono font-medium whitespace-nowrap">
+      <span className="w-24 shrink-0 whitespace-nowrap tabular-nums">
         <time dateTime={time}>{formatTime(time)}</time>
         <DayShift start={start} time={time} />
       </span>
-      <span className="font-mono font-medium">{airport.code}</span>
+      <span className="font-medium">{airport.code}</span>
       <span>{airport.city}</span>
-      <span className="text-muted">{formatUtcOffset(time)}</span>
+      <span className="text-sm text-muted">{formatUtcOffset(time)}</span>
     </p>
   );
 }
@@ -152,15 +141,14 @@ function Stop({
 function LayoverRow({ layover }: { layover: Layover }) {
   const international = layover.type === "international";
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-dashed border-line bg-sunken px-4 py-2 sm:px-5">
-      <ClockIcon className="shrink-0 text-base text-muted" />
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-fill px-4 py-2.5 sm:px-6">
       <span>
         <span className="font-medium">{formatDuration(layover.durationMinutes)} layover</span> in{" "}
-        {layover.airport.city} (<span className="font-mono">{layover.airport.code}</span>)
+        {layover.airport.city} ({layover.airport.code})
       </span>
       <span
         className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-          international ? "bg-intl-soft text-intl" : "border border-line-strong text-muted"
+          international ? "bg-accent/10 text-link" : "bg-fill-strong text-muted"
         }`}
       >
         {international ? "International connection" : "Domestic connection"}
@@ -169,13 +157,13 @@ function LayoverRow({ layover }: { layover: Layover }) {
   );
 }
 
-/** A small "+1" after a time that falls on a later (or earlier) date than the trip starts. */
+// "+1" after a time that falls on a different date than the one the trip starts on.
 function DayShift({ start, time }: { start: string; time: string }) {
   const days = dayOffset(start, time);
   if (days === 0) return null;
   const label = `${days > 0 ? "+" : "-"}${Math.abs(days)}`;
   return (
-    <sup className="ml-0.5 text-xs font-medium text-intl" title={formatDay(time)}>
+    <sup className="ml-0.5 text-xs font-medium text-link" title={formatDay(time)}>
       {label}
       <span className="sr-only"> ({formatDay(time)})</span>
     </sup>
