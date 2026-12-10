@@ -24,8 +24,8 @@ class Airport:
 @dataclass(frozen=True, slots=True)
 class Flight:
     number: str
-    airline: str
-    aircraft: str
+    airline: str | None
+    aircraft: str | None
     origin: Airport
     destination: Airport
     departs_at: datetime
