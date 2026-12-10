@@ -40,7 +40,13 @@ jobs:
       - run: npm run build
 
   docker:
-    runs-on: ubuntu-latest
+    # Reviewers on Apple Silicon run the arm64 images, so build and test those too.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - name: Start both services
