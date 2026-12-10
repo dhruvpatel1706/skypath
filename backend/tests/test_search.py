@@ -75,7 +75,7 @@ class TestProvidedSchedule:
             ("SP990", "SP122", "SP501"),
         ]
         one_stop = results[2]
-        # Exactly 90 minutes in Los Angeles before leaving the country: allowed, just.
+        # Exactly 90 minutes in Los Angeles before an international leg. Right on the limit.
         assert minutes(one_stop) == [90]
         assert one_stop.layovers[0].connection is ConnectionType.INTERNATIONAL
         assert one_stop.price == Decimal("944.00")

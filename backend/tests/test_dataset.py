@@ -112,7 +112,7 @@ class TestFlightValidation:
             (0.1 + 0.2, "0.30"),
         ],
     )
-    def test_normalises_prices_to_cents(self, raw: Any, expected: str) -> None:
+    def test_normalizes_prices_to_cents(self, raw: Any, expected: str) -> None:
         (loaded,) = parse(flight(price=raw)).flights
         assert loaded.price == Decimal(expected)
 

@@ -8,7 +8,7 @@ from app.models import ConnectionType, Flight, Layover
 
 @dataclass(frozen=True, slots=True)
 class ConnectionRules:
-    """Layover limits. Both ends are inclusive: exactly 45 minutes or 6 hours is valid."""
+    """Layover limits. Both ends are inclusive, so exactly 45 minutes or exactly 6 hours passes."""
 
     min_domestic_layover: timedelta = timedelta(minutes=45)
     min_international_layover: timedelta = timedelta(minutes=90)
@@ -22,7 +22,7 @@ class ConnectionRules:
     def classify(self, arriving: Flight, departing: Flight) -> ConnectionType:
         """Domestic only when both flights stay inside one country.
 
-        JFK to ORD to LAX is domestic. JFK to DFW to MEX is international even though the
+        JFK to ORD to LAX is domestic. SFO to LAX to NRT is international even though the
         first flight never leaves the US, because the passenger still crosses a border.
         """
         countries = {

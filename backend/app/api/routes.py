@@ -1,4 +1,4 @@
-"""HTTP endpoints. Parsing and error messages live here; the search itself does not."""
+"""HTTP endpoints for search and schedule metadata."""
 
 import datetime as dt
 import re

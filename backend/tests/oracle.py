@@ -2,7 +2,7 @@
 
 It reads the raw JSON itself and shares no code with the application: no index, no
 pruning, its own time zone conversion and its own copy of the connection rules. If the
-optimised search and this one ever disagree, one of them is wrong.
+optimized search and this one ever disagree, one of them is wrong.
 """
 
 import json
